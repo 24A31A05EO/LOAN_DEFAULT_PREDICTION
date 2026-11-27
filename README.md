@@ -1,5 +1,7 @@
 ﻿# Loan Default Risk Prediction Using Machine Learning
 
+🚀 **Live Application:** [Click here to try the Loan Default Risk Prediction App](https://loandefaultprediction-8gwmwqs5h5yz2z97n59eqy.streamlit.app/)
+
 An interactive machine learning application that estimates loan repayment difficulty risk using applicant information.
 
 ## Project Overview
