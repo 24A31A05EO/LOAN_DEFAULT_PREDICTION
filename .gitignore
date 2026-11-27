@@ -1,0 +1,16 @@
+﻿venv/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+dataset/
+models/*
+!models/final_xgboost.pkl
+!models/final_preprocessor.pkl
+!models/decision_threshold.json
+.streamlit/secrets.toml
+app_backup.py
+test_20_applicants.csv
+.DS_Store
+
+/LOAN_DEFAULT_PREDICTION/
