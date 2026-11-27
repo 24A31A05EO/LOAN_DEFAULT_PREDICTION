@@ -4,6 +4,7 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
+import numpy as np
 import pytest
 
 from prediction_utils import prepare_input_data, predict_applicants
@@ -161,3 +162,52 @@ def test_risk_categories_are_valid(sample_data, artifacts):
     assert set(results["Risk_Category"]).issubset(
         {"High Risk", "Low Risk"}
     )
+
+def test_invalid_text_in_income_is_rejected(sample_data, artifacts):
+    _, preprocessor, _ = artifacts
+
+    data = sample_data.copy()
+    data["AMT_INCOME_TOTAL"] = data["AMT_INCOME_TOTAL"].astype(object)
+    data.loc[0, "AMT_INCOME_TOTAL"] = "invalid"
+
+    with pytest.raises(ValueError, match="non-numeric"):
+        prepare_input_data(data, preprocessor)
+
+
+def test_infinite_income_is_rejected(sample_data, artifacts):
+    _, preprocessor, _ = artifacts
+
+    data = sample_data.copy()
+    data.loc[0, "AMT_INCOME_TOTAL"] = float("inf")
+
+    with pytest.raises(ValueError, match="infinite"):
+        prepare_input_data(data, preprocessor)
+
+
+def test_negative_credit_is_rejected(sample_data, artifacts):
+    _, preprocessor, _ = artifacts
+
+    data = sample_data.copy()
+    data.loc[0, "AMT_CREDIT"] = -5000
+
+    with pytest.raises(ValueError, match="negative"):
+        prepare_input_data(data, preprocessor)
+
+
+def test_infinite_prediction_probabilities_are_rejected(
+    sample_data, artifacts
+):
+    _, preprocessor, threshold = artifacts
+
+    class InvalidModel:
+        def predict_proba(self, data):
+            return np.tile([0.5, float("inf")], (data.shape[0], 1))
+
+    with pytest.raises(ValueError, match="invalid prediction scores"):
+        predict_applicants(
+            sample_data,
+            InvalidModel(),
+            preprocessor,
+            threshold
+        )
+
